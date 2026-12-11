@@ -1,0 +1,1005 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINEL FIREWALL | Network Security</title>
+
+<style>
+:root {
+    --blue: #1746a2;
+    --blue-dark: #10377f;
+    --green: #159765;
+    --green-dark: #087a50;
+    --green-light: #e4f7ed;
+    --white: #ffffff;
+    --background: #ffffff;
+    --text: #24364b;
+    --muted: #8493a7;
+    --border: #e7eee9;
+    --red: #dc5262;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 255px;
+    height: 100vh;
+    background: linear-gradient(
+        180deg,
+        #1746a2 0%,
+        #123d91 55%,
+        #10377f 100%
+    );
+    padding: 30px 19px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    box-shadow: 5px 0 20px rgba(23,70,162,0.13);
+}
+
+.logo {
+    color: white;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 0 10px;
+    margin-bottom: 48px;
+}
+
+.logo span {
+    color: #52e3a4;
+}
+
+.sidebar-label {
+    color: #b9cdf3;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 10px;
+    margin-bottom: 8px;
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #e0eaff;
+    padding: 15px 13px;
+    margin-bottom: 9px;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: 0.25s ease;
+    cursor: pointer;
+}
+
+.menu:hover,
+.menu.active {
+    background: white;
+    color: var(--blue);
+    font-weight: 700;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.10);
+}
+
+.menu-icon {
+    width: 23px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 17px 10px;
+    color: #c3d6fa;
+    border-top: 1px solid rgba(255,255,255,0.18);
+    font-size: 11px;
+    line-height: 2;
+}
+
+/* MAIN CONTENT */
+
+.main {
+    margin-left: 255px;
+    min-height: 100vh;
+    padding: 32px 35px;
+    background: white;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 32px;
+}
+
+.heading h1 {
+    color: var(--blue);
+    font-size: 28px;
+    font-weight: 750;
+}
+
+.heading p {
+    color: var(--muted);
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.monitoring {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--green-light);
+    color: var(--green-dark);
+    border: 1px solid #b9e8cd;
+    border-radius: 25px;
+    padding: 12px 17px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #20b879;
+}
+
+/* PAGE NAVIGATION */
+
+.page-section {
+    display: none;
+    animation: pageFade 0.3s ease;
+}
+
+.page-section.active {
+    display: block;
+}
+
+@keyframes pageFade {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* SECTION TITLES */
+
+.section-title {
+    font-size: 19px;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 19px;
+}
+
+.section-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: -12px;
+    margin-bottom: 20px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 19px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #dceee4;
+    border-top: 4px solid var(--green);
+    border-radius: 13px;
+    padding: 23px;
+    box-shadow: 0 5px 18px rgba(21,151,101,0.07);
+    transition: 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(21,151,101,0.13);
+}
+
+.card-label {
+    color: #8292a5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.card-value {
+    color: var(--green);
+    font-size: 29px;
+    font-weight: 750;
+    margin-top: 18px;
+    word-break: break-word;
+}
+
+.card-description {
+    color: #19a375;
+    font-size: 12px;
+    margin-top: 9px;
+}
+
+/* PANELS */
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(30,90,60,0.045);
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 21px;
+}
+
+.panel-heading h2 {
+    color: var(--blue);
+    font-size: 18px;
+}
+
+.heading-line {
+    width: 4px;
+    height: 22px;
+    background: var(--green);
+    border-radius: 5px;
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+/* TWO COLUMNS */
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+/* PROTOCOL */
+
+.protocol-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 4px;
+    border-bottom: 1px solid #edf3ef;
+    color: #63758b;
+    font-size: 14px;
+}
+
+.protocol-value {
+    color: var(--green);
+    font-size: 17px;
+    font-weight: 750;
+}
+
+/* INPUTS */
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-bottom: 13px;
+}
+
+input, select {
+    min-width: 120px;
+    flex: 1;
+    padding: 13px;
+    background: #fbfdfc;
+    border: 1px solid #dce8df;
+    border-radius: 8px;
+    outline: none;
+    color: #34475d;
+    font-size: 13px;
+}
+
+input:focus, select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(21,151,101,0.10);
+}
+
+/* BUTTONS */
+
+button {
+    background: var(--green);
+    color: white;
+    padding: 12px 19px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 650;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: var(--green-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(21,151,101,0.17);
+}
+
+.danger {
+    background: var(--red);
+    padding: 9px 13px;
+}
+
+.danger:hover {
+    background: #bc394a;
+}
+
+.note {
+    color: #94a2b3;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+/* TABLES */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: collapse;
+}
+
+th {
+    background: #edf8f1;
+    color: #137b51;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.4px;
+}
+
+th, td {
+    padding: 16px 13px;
+    text-align: left;
+    border-bottom: 1px solid #edf2ee;
+}
+
+td {
+    color: #586b7f;
+    font-size: 13px;
+}
+
+tr:hover td {
+    background: #f7fcf8;
+}
+
+/* STATUS */
+
+.status {
+    display: inline-block;
+    padding: 7px 11px;
+    background: #e1f7eb;
+    color: #118254;
+    border: 1px solid #bce9cf;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.status-blocked {
+    background: #ffe9ec;
+    color: #ca4255;
+    border-color: #ffd1d7;
+}
+
+/* LOGS */
+
+.log {
+    padding: 15px 10px;
+    border-bottom: 1px solid #edf2ee;
+    color: #63758b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.log:hover {
+    background: #f6fbf7;
+}
+
+.empty {
+    color: #95a3b5;
+    padding: 16px 0;
+    font-size: 13px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: #94a2b3;
+    font-size: 12px;
+    line-height: 1.9;
+    padding: 25px 10px;
+    border-top: 1px solid #edf2ee;
+    margin-top: 15px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1200px) {
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 850px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 22px;
+    }
+
+    .two-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .logo {
+        margin-bottom: 20px;
+    }
+}
+
+@media(max-width: 500px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .main {
+        padding: 15px;
+    }
+
+    .heading h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LEFT SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo">SENTINEL<span>.</span></div>
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <a href="#dashboard" class="menu active"
+       data-page="dashboard"
+       data-title="Security Dashboard"
+       data-description="Personal Network Monitoring & Firewall Management">
+        <span class="menu-icon">▦</span>
+        Dashboard
+    </a>
+
+    <a href="#rules" class="menu"
+       data-page="rules"
+       data-title="Firewall Rules"
+       data-description="Manage your network firewall rules">
+        <span class="menu-icon">◈</span>
+        Firewall Rules
+    </a>
+
+    <a href="#protocols" class="menu"
+       data-page="protocols"
+       data-title="Protocol Analysis"
+       data-description="TCP and UDP network protocol statistics">
+        <span class="menu-icon">⌘</span>
+        Protocol Analysis
+    </a>
+
+    <a href="#connections" class="menu"
+       data-page="connections"
+       data-title="Network Connections"
+       data-description="View current network connection details">
+        <span class="menu-icon">⇄</span>
+        Network Connections
+    </a>
+
+    <a href="#logs" class="menu"
+       data-page="logs"
+       data-title="Activity Logs"
+       data-description="Monitor recorded security activities">
+        <span class="menu-icon">▤</span>
+        Activity Logs
+    </a>
+
+    <div class="sidebar-bottom">
+        PERSONAL FIREWALL<br>
+        NETWORK SECURITY SYSTEM<br>
+        VERSION 1.0.0
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <!-- COMMON HEADER -->
+
+    <header class="topbar">
+
+        <div class="heading">
+            <h1 id="page-title">Security Dashboard</h1>
+            <p id="page-description">
+                Personal Network Monitoring & Firewall Management
+            </p>
+        </div>
+
+        <div class="monitoring">
+            <span class="dot"></span>
+            MONITORING MODE
+        </div>
+
+    </header>
+
+    <!-- 1. DASHBOARD PAGE -->
+
+    <section class="page-section active" id="dashboard">
+
+        <div class="stats">
+
+            <div class="card">
+                <div class="card-label">↓ DATA RECEIVED</div>
+                <div class="card-value">{{ stats.received }} MB</div>
+                <div class="card-description">Network statistics</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">↑ DATA SENT</div>
+                <div class="card-value">{{ stats.sent }} MB</div>
+                <div class="card-description">Network statistics</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">◉ CONNECTIONS</div>
+                <div class="card-value">{{ total_connections }}</div>
+                <div class="card-description">Current connection snapshot</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">⛨ BLOCK RULES</div>
+                <div class="card-value">{{ blocked_ips|length }}</div>
+                <div class="card-description">Simulated firewall rules</div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- 2. FIREWALL RULES PAGE -->
+
+    <section class="page-section" id="rules">
+
+        <!-- FIREWALL MANAGEMENT -->
+
+        <div class="panel">
+
+            <div class="panel-heading">
+                <h2>
+                    <span class="heading-line"></span>
+                    Firewall Management
+                </h2>
+            </div>
+
+            <form action="/add_rule" method="POST">
+
+                <div class="form-row">
+
+                    <input
+                        type="text"
+                        name="ip"
+                        placeholder="Enter IPv4 address"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-row">
+
+                    <select name="action">
+                        <option value="allow">Allow IP</option>
+                        <option value="block">Block IP (Simulated)</option>
+                    </select>
+
+                    <button type="submit">+ Add Rule</button>
+
+                </div>
+
+            </form>
+
+            <p class="note">
+                Firewall rules are simulated locally.
+                Actual network traffic is not blocked.
+            </p>
+
+        </div>
+
+        <!-- MANAGED IP ADDRESSES -->
+
+        <div class="panel">
+
+            <div class="panel-heading">
+                <h2>
+                    <span class="heading-line"></span>
+                    Managed IP Addresses
+                </h2>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>IP ADDRESS</th>
+                            <th>RULE STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for ip in blocked_ips %}
+
+                        <tr>
+                            <td>{{ ip }}</td>
+
+                            <td>
+                                <span class="status status-blocked">
+                                    BLOCKED (SIMULATED)
+                                </span>
+                            </td>
+
+                            <td>
+                                <form action="/remove_rule" method="POST">
+                                    <input type="hidden" name="ip" value="{{ ip }}">
+                                    <button type="submit" class="danger">
+                                        Remove
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                        {% for ip in allowed_ips %}
+
+                        <tr>
+                            <td>{{ ip }}</td>
+
+                            <td>
+                                <span class="status">ALLOWED</span>
+                            </td>
+
+                            <td>
+                                <form action="/remove_rule" method="POST">
+                                    <input type="hidden" name="ip" value="{{ ip }}">
+                                    <button type="submit" class="danger">
+                                        Remove
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                        {% if not blocked_ips and not allowed_ips %}
+
+                        <tr>
+                            <td colspan="3" class="empty">
+                                No firewall rules added yet.
+                            </td>
+                        </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- 3. PROTOCOL ANALYSIS PAGE -->
+
+    <section class="page-section" id="protocols">
+
+        <div class="panel">
+
+            <div class="panel-heading">
+                <h2>
+                    <span class="heading-line"></span>
+                    Protocol Analysis
+                </h2>
+            </div>
+
+            <div class="protocol-row">
+                <span>TCP Connections</span>
+                <span class="protocol-value">{{ tcp_count }}</span>
+            </div>
+
+            <div class="protocol-row">
+                <span>UDP Connections</span>
+                <span class="protocol-value">{{ udp_count }}</span>
+            </div>
+
+            <p class="note">
+                Protocol statistics are based on visible network connections.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- 4. NETWORK CONNECTIONS PAGE -->
+
+    <section class="page-section" id="connections">
+
+        <div class="panel">
+
+            <div class="panel-heading">
+                <h2>
+                    <span class="heading-line"></span>
+                    Network Connections
+                </h2>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>REMOTE IP</th>
+                            <th>PORT</th>
+                            <th>PROTOCOL</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for c in connections %}
+
+                        <tr>
+                            <td>{{ c.ip }}</td>
+                            <td>{{ c.port }}</td>
+                            <td>{{ c.protocol }}</td>
+
+                            <td>
+                                <span class="status">
+                                    {{ c.status }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No remote connections available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="note">
+                Connections shown are a current snapshot,
+                not a continuous live feed.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- 5. ACTIVITY LOGS PAGE -->
+
+    <section class="page-section" id="logs">
+
+        <div class="panel">
+
+            <div class="panel-heading">
+
+                <h2>
+                    <span class="heading-line"></span>
+                    Security Activity Logs
+                </h2>
+
+                <form action="/clear_logs" method="POST">
+                    <button type="submit" class="danger">
+                        Clear Activity Logs
+                    </button>
+                </form>
+
+            </div>
+
+            {% for log in logs %}
+
+            <div class="log">
+                [{{ log.time }}] &nbsp; {{ log.message }}
+            </div>
+
+            {% else %}
+
+            <p class="empty">
+                No activity recorded yet.
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer>
+        <strong>SENTINEL FIREWALL</strong><br>
+        PERSONAL NETWORK SECURITY PROJECT<br>
+        VERSION 1.0.0 | 2026
+        <br>
+        Monitoring and simulated firewall rules only.
+    </footer>
+
+</main>
+
+<!-- JAVASCRIPT NAVIGATION -->
+
+<script>
+
+const menuItems = document.querySelectorAll(".menu");
+const pages = document.querySelectorAll(".page-section");
+
+const pageTitle = document.getElementById("page-title");
+const pageDescription = document.getElementById("page-description");
+
+function showPage(pageId, title, description) {
+
+    // Hide all pages
+    pages.forEach(page => {
+        page.classList.remove("active");
+    });
+
+    // Remove active state from all menu items
+    menuItems.forEach(item => {
+        item.classList.remove("active");
+    });
+
+    // Show selected page
+    const selectedPage = document.getElementById(pageId);
+
+    if (!selectedPage) {
+        return;
+    }
+
+    selectedPage.classList.add("active");
+
+    // Update active menu
+    const selectedMenu = document.querySelector(
+        `.menu[data-page="${pageId}"]`
+    );
+
+    if (selectedMenu) {
+        selectedMenu.classList.add("active");
+    }
+
+    // Update header
+    pageTitle.textContent = title;
+    pageDescription.textContent = description;
+}
+
+// Sidebar click events
+menuItems.forEach(item => {
+
+    item.addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        const pageId = this.dataset.page;
+        const title = this.dataset.title;
+        const description = this.dataset.description;
+
+        showPage(pageId, title, description);
+
+        // Update browser URL without reloading
+        history.replaceState(null, "", "#" + pageId);
+
+    });
+
+});
+
+// Open correct page if browser hash exists
+window.addEventListener("DOMContentLoaded", function() {
+
+    const pageId = window.location.hash.substring(1);
+
+    if (pageId) {
+
+        const selectedMenu = document.querySelector(
+            `.menu[data-page="${pageId}"]`
+        );
+
+        if (selectedMenu) {
+            showPage(
+                pageId,
+                selectedMenu.dataset.title,
+                selectedMenu.dataset.description
+            );
+        }
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
